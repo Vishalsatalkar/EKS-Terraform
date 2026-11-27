@@ -9,16 +9,19 @@ env:
   TF_WORKING_DIR: EKS-Terraform
 
 jobs:
+
   terraform:
-    name: Terraform Validate, Plan & Destroy
+    name: Terraform Validate, Plan & Apply
     runs-on: ubuntu-latest
 
     steps:
+
       # ============================================================
       # CHECKOUT REPOSITORY
       # ============================================================
       - name: Checkout Repository
         uses: actions/checkout@v4
+
 
       # ============================================================
       # AWS AUTHENTICATION
@@ -34,6 +37,7 @@ jobs:
         run: |
           aws sts get-caller-identity
 
+
       # ============================================================
       # TERRAFORM SETUP
       # ============================================================
@@ -46,6 +50,7 @@ jobs:
         run: |
           terraform version
 
+
       # ============================================================
       # TERRAFORM INIT
       # ============================================================
@@ -53,6 +58,7 @@ jobs:
         working-directory: ${{ env.TF_WORKING_DIR }}
         run: |
           terraform init
+
 
       # ============================================================
       # TERRAFORM VALIDATE
@@ -62,18 +68,29 @@ jobs:
         run: |
           terraform validate
 
+
       # ============================================================
-      # TERRAFORM PLAN (DESTROY)
+      # TERRAFORM PLAN
       # ============================================================
       - name: Terraform Plan
         working-directory: ${{ env.TF_WORKING_DIR }}
         run: |
-          terraform plan -destroy -out=tfplan
+          terraform plan -out=tfplan
+
 
       # ============================================================
-      # TERRAFORM DESTROY
+      # TERRAFORM APPLY
       # ============================================================
-      - name: Terraform Destroy
+      - name: Terraform Apply
         working-directory: ${{ env.TF_WORKING_DIR }}
         run: |
-          terraform apply -auto-approve tfplan
+          terraform destroy -auto-approve tfplan
+
+
+      # ============================================================
+      # TERRAFORM OUTPUTS
+      # ============================================================
+      - name: Terraform Outputs
+        working-directory: ${{ env.TF_WORKING_DIR }}
+        run: |
+          terraform output
